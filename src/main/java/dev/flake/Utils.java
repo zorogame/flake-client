@@ -34,7 +34,6 @@ public class Utils {
 
     public static double dist(BlockPos p) { return mc.player.getEyePos().distanceTo(Vec3d.ofCenter(p)); }
 
-    /** Places the block in hotbar `slot` at pos by clicking an adjacent solid face. */
     public static boolean placeBlock(BlockPos pos, int slot) {
         if (slot < 0 || !mc.world.getBlockState(pos).isReplaceable()) return false;
         if (dist(pos) > 4.5) return false;
@@ -51,7 +50,6 @@ public class Utils {
         return false;
     }
 
-    /** Right-clicks an existing block (used for charging / detonating anchors). */
     public static void useBlock(BlockPos pos) {
         Vec3d c = Vec3d.ofCenter(pos);
         Vec3d eye = mc.player.getEyePos();
@@ -59,5 +57,13 @@ public class Utils {
         mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
             new BlockHitResult(c.offset(f, 0.5), f, pos, false));
         mc.player.swingHand(Hand.MAIN_HAND);
+    }
+
+    public static void lookAt(Vec3d t) {
+        Vec3d e = mc.player.getEyePos();
+        double dx = t.x - e.x, dy = t.y - e.y, dz = t.z - e.z;
+        double h = Math.sqrt(dx * dx + dz * dz);
+        mc.player.setYaw((float) Math.toDegrees(Math.atan2(dz, dx)) - 90f);
+        mc.player.setPitch((float) -Math.toDegrees(Math.atan2(dy, h)));
     }
 }
