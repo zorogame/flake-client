@@ -11,13 +11,13 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Anchor aura. Note: anchors do not explode in the Nether, so the module idles there. */
 public class Anchor extends FModule {
     final Setting range = num("Target range", 6, 2, 10, 1);
-    final Setting delay = num("Delay (ticks)", 1, 0, 10, 1);
+    final Setting delay = num("Delay (ticks)", 0, 0, 10, 1);
+    final Setting rotate = bool("Look at target", true);
     int cd;
 
-    public Anchor() { super("Anchor", "Places, charges and detonates anchors near a target"); }
+    public Anchor() { super("Anchor", "Anchor aura: faces nearby player, places and blows anchors"); }
 
     BlockPos findAnchor(BlockPos feet) {
         BlockPos best = null; double bd = Double.MAX_VALUE;
@@ -39,10 +39,12 @@ public class Anchor extends FModule {
 
     @Override
     public void tick() {
-        if (cd > 0) { cd--; return; }
         if (mc.world.getRegistryKey() == World.NETHER) return;
         PlayerEntity t = Utils.nearestTarget(range.value);
         if (t == null) return;
+        if (rotate.on()) Utils.lookAt(t.getEyePos().add(0, -0.3, 0));
+        if (cd > 0) { cd--; return; }
+
         BlockPos feet = t.getBlockPos();
         BlockPos a = findAnchor(feet);
 
@@ -54,13 +56,11 @@ public class Anchor extends FModule {
         }
         if (Utils.dist(a) > 4.5) return;
 
-        int charges = mc.world.getBlockState(a).get(RespawnAnchorBlock.CHARGES);
-        if (charges == 0) {
+        if (mc.world.getBlockState(a).get(RespawnAnchorBlock.CHARGES) == 0) {
             int g = Utils.findHotbar(Items.GLOWSTONE);
             if (g < 0) return;
             Utils.select(g); Utils.useBlock(a); cd = delay.i(); return;
         }
-        if (!FlakeClient.SAFE_ANCHOR.allow(a)) return;
         int s = Utils.firstHotbarNot(Items.GLOWSTONE);
         if (s < 0) return;
         Utils.select(s); Utils.useBlock(a); cd = delay.i();
