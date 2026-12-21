@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "flake",
+  "version": "${version}",
+  "name": "FLAKE CLIENT",
+  "description": "Client-side utility modules with a clean GUI. Right Shift opens the menu.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.flake.FlakeClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
